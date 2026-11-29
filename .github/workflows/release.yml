@@ -1,0 +1,105 @@
+name: macOS release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Set release version from tag
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const version = process.env.TAG.slice(1);
+          if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$/.test(version)) {
+            throw new Error('Tag must use vMAJOR.MINOR.PATCH, optionally followed by a prerelease suffix');
+          }
+          for (const path of ['package.json', 'src-tauri/tauri.conf.json']) {
+            const data = JSON.parse(fs.readFileSync(path, 'utf8'));
+            data.version = version;
+            fs.writeFileSync(path, JSON.stringify(data, null, 2) + '\n');
+          }
+          const path = 'src-tauri/Cargo.toml';
+          const cargo = fs.readFileSync(path, 'utf8');
+          fs.writeFileSync(path, cargo.replace(/^version = "[^"]+"/m, 'version = "' + version + '"'));
+          JS
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+
+      - name: Build universal macOS application
+        run: pnpm build --target universal-apple-darwin --bundles app
+
+      - name: Sign and archive application
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          bundle='src-tauri/target/universal-apple-darwin/release/bundle/macos/WiFi Direct.app'
+          codesign --force --deep --sign - "$bundle"
+          codesign --verify --deep --strict "$bundle"
+          lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/wifi-direct"
+          mkdir -p dist
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            filename="WiFi-Direct-${TAG}-macOS-universal.zip"
+          else
+            filename='WiFi-Direct-macOS-universal.zip'
+          fi
+          ditto -c -k --sequesterRsrc --keepParent "$bundle" "dist/$filename"
+          (cd dist && shasum -a 256 "$filename" > "$filename.sha256")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WiFi-Direct-macOS-universal
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            flags=()
+            if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" --verify-tag --title "Wi-Fi 直连 $TAG" --notes-file .github/release-notes.md "${flags[@]}"
+          fi
+          gh release upload "$TAG" dist/* --clobber

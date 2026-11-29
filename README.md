@@ -32,6 +32,19 @@ pnpm build
 
 若本机默认 SDK 与链接器不兼容，可在构建命令前设置 `SDKROOT`，指向本机已安装且兼容的 macOS SDK。
 
+## GitHub Release
+
+推送以 `v` 开头的版本 tag 后，GitHub Actions 自动检查、测试并打包支持 Apple Silicon 和 Intel 的 universal 应用，将 ZIP 和 SHA-256 校验文件发布到同名 Release。示例：
+
+```sh
+git tag v0.2.1
+git push origin v0.2.1
+```
+
+构建中的应用版本取自 tag，无需提前手动修改三个版本文件。支持如 `v0.3.0-beta.1` 的预发布 tag，其 Release 会标为预发布。重复运行会覆盖同名附件。
+
+Actions 页也可手动运行 `macOS release` 验证打包，手动运行只上传工作流产物。ZIP 内应用使用本地签名，尚未经过 Apple 开发者签名与公证，首次打开可能被 macOS 拦截。
+
 ## 代码目录
 
 | 文件 | 用途 |
