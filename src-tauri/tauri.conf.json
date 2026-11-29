@@ -1,0 +1,32 @@
+{
+  "productName": "WiFi Direct",
+  "version": "0.2.0",
+  "identifier": "com.patodo.wifi-direct",
+  "build": {
+    "frontendDist": "../app"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Wi-Fi 直连",
+        "width": 860,
+        "height": 680,
+        "minWidth": 540,
+        "minHeight": 495
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self'; connect-src ipc: http://ipc.localhost"
+    },
+    "withGlobalTauri": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/icon.icns"
+    ]
+  }
+}

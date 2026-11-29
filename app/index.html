@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wi-Fi 直连</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Wi-Fi 直连</h1>
+        <p>填写域名，应用会通过当前 Wi-Fi 查询 IPv4 并更新路由。</p>
+      </div>
+      <span id="service" class="service">正在读取</span>
+    </header>
+    <section class="network" aria-label="当前网络">
+      <div>
+        <strong id="network-title">正在读取 Wi-Fi</strong>
+        <p id="network-detail"></p>
+      </div>
+      <span id="gateway"></span>
+    </section>
+    <section aria-labelledby="rules-title">
+      <div class="section-head">
+        <h2 id="rules-title">直连规则</h2>
+        <button id="add" type="button">＋ 添加规则</button>
+      </div>
+      <form id="settings">
+        <div class="table-head" aria-hidden="true"><span>域名</span><span>固定 IPv4（选填）</span><span>状态</span></div>
+        <div id="rules"></div>
+        <p id="notice" role="status"></p>
+        <footer>
+          <p>同一个 IP 上的其他 IPv4 流量也会走 Wi-Fi。</p>
+          <button class="primary" id="save" type="submit">保存并应用</button>
+        </footer>
+      </form>
+    </section>
+  </main>
+  <template id="row">
+    <div class="rule">
+      <input name="domain" aria-label="域名" placeholder="example.com" required spellcheck="false" maxlength="253">
+      <input name="ip" aria-label="固定 IPv4（选填）" placeholder="自动解析" spellcheck="false" maxlength="15">
+      <span class="status"></span>
+      <button class="remove" type="button" aria-label="删除这条规则" title="删除这条规则">×</button>
+    </div>
+  </template>
+</body>
+</html>

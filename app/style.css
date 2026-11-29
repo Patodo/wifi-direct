@@ -1,0 +1,64 @@
+:root {
+  color-scheme: light;
+  font: 15px/1.5 "Atkinson Hyperlegible Next", -apple-system, sans-serif;
+  color: #18213a;
+  background: #f7f9fd;
+  --blue: #2549a5;
+  --muted: #53617d;
+  --line: #dbe2ef;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 960px; margin: auto; padding: 40px clamp(22px, 5vw, 60px); }
+header, .section-head, footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+h1 { font-size: 34px; letter-spacing: -.045em; margin: 0; }
+h2 { font-size: 19px; margin: 0; }
+p { color: var(--muted); margin: 3px 0 0; }
+.service { font-size: 13px; text-align: right; color: var(--muted); }
+.network {
+  margin: 26px 0 29px;
+  background: #e8efff;
+  border-left: 4px solid var(--blue);
+  padding: 17px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+#gateway, input[name=ip] { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+#gateway { color: #1a387e; font-size: clamp(14px, 2.5vw, 22px); }
+.section-head { margin-bottom: 13px; }
+.table-head, .rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(100px, .85fr) minmax(72px, 1fr) 32px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.table-head { color: var(--muted); font-size: 13px; }
+input, button {
+  background: #fff;
+  color: inherit;
+  border: 1px solid #c4cee1;
+  border-radius: 6px;
+  min-height: 39px;
+  font: inherit;
+}
+input { padding: 6px 8px; width: 100%; min-width: 0; }
+button { padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+button:hover { background: #edf2fc; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+button:disabled { opacity: .55; cursor: default; }
+.remove { padding: 0; font-size: 21px; }
+.status { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.status[data-kind=error], #notice[data-kind=error] { color: #9b3227; }
+.status[data-kind=ready] { color: #126044; }
+footer { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 15px; }
+footer p { font-size: 13px; }
+.primary { background: var(--blue); border-color: var(--blue); color: white; }
+.primary:hover { background: #1b387e; }
+#notice { margin-top: 10px; min-height: 23px; }
+.empty { padding: 18px 0; }
+
+.status small { display: block; font: 12px/1.5 ui-monospace, monospace; }

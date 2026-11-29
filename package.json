@@ -1,0 +1,17 @@
+{
+  "name": "wifi-direct",
+  "private": true,
+  "version": "0.2.0",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "check": "node --check app/main.js && cargo fmt --manifest-path src-tauri/Cargo.toml --check",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "packageManager": "pnpm@11.26.0",
+  "description": "macOS Wi-Fi direct routing manager built with Tauri"
+}
